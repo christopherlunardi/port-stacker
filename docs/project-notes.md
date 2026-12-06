@@ -48,6 +48,9 @@ Started 2026-11-06 as a quick concept ("Stack Style"); moved to this repo with a
 
 ## Links
 - Phone link (artifact): https://claude.ai/artifact/LeptoCL8SHYE71QHPVt2kG
+- Retroid web app (installed from Chrome, GitHub Pages): https://christopherlunardi.github.io/port-stacker/
+- Workshop: https://claude.ai/artifact/SSrsFgjxpFWsgw7cxDZZAC
+- Play data: https://idlelooping.com/api/stacker/ (idleloopingwebsite repo, api/stacker.js) into the Neon project lexicon-plays, table stacker_events
 - Launcher APK: https://github.com/christopherlunardi/port-stacker/releases/download/launcher/PortStacker.apk
 
 ## The dock theme (2026-11-06)
@@ -528,3 +531,59 @@ Started 2026-11-06 as a quick concept ("Stack Style"); moved to this repo with a
   - **Points:** already climbed without limit (time x shift, worth x (1 + 0.25 per overtime)).
   - **Unchanged up to OT2.** For example, OT5 3-5: Watchman 1.51, Buck 1.36, respawn 57 frames, 10 enemies. OT19: 2.04, 1.68, 12, 14.
   - **Bots:** elite bots from OT5 and OT9 still clear stages, at 2 to 8 lives each, with nothing stuck.
+
+## The Retroid web app (2026-11-12, builds 223-224)
+- The Retroids are moving from the Android launcher to an installed web app on GitHub Pages: https://christopherlunardi.github.io/port-stacker/
+  (Chris: it's for the Retroids only; the phone link stays the main game). The Android app keeps working until Chris says to retire it.
+- release.py ends by running game/tools/web.py, which builds web/ from dist/stack-style.html (manifest, service worker sw.js caching the
+  build as portstacker-<build>, pwa.js, icons). The push to main deploys it (.github/workflows/pages.yml, Pages source "GitHub Actions").
+- Installed, the page gets body.pwa: fullscreen, no on-screen pad. A new build downloads in the background and swaps in only at the title.
+- Test: python3 -I game/tools/webtest.py OUTDIR (manifest, worker, offline boot with sound, update swap, screenshots).
+- Retroid install: Chrome, the menu, "Install app" / "Add to home screen". If the option is missing, the Home app (Daijisho) may be in the
+  way: set the stock launcher as Home for the install, then set it back (Chris changes device settings himself).
+
+## Wide screens: container stacks at the sides (2026-11-17, build 224)
+- Chris: on the Pocket 6 lives and horns should leave the bottom and live in the side room, nothing shown twice, and the sides filled in
+  nicely. Round 1 (icon columns, rope boards, steel towers, moved badges) was rejected; round 2 was designed by Fable (Chris asked), and
+  Chris picked D, Container stacks: four big containers end-on at each side on a quay, one per side with its doors open showing Buck (left)
+  or the horn (right), the count stenciled on the one below (the next-life bar under Buck's count), the dock's name on the top ones.
+  Tweaked: Buck and the horn smaller and kept inside their container when they pop. 10k-sides.js; drawSides() in 10h-hud.js's place.
+- Only when the side room is at least 48 game px (sidesWide()); the 2S and phones keep the bottom badges. The score is only in the top bar.
+- 2026-11-25, build 229: the stacks are part of the stage, in front, so they stay bright at night and in the storm (they used to be dimmed).
+
+## Lives (2026-11-17 to 2026-11-25, builds 225-229)
+- Chris's runs on the Pocket 6 went on and on (one 27-minute run to OT2 1-3 at 7.7M, 23 lives earned against 30 deaths): points per stage
+  grow with the shift number as fast as the life gaps did, so a good player got about a life a stage forever, and banked a dozen spare
+  lives in the main game. Chris didn't want a cap on lives, or a life per shift ("boring").
+- Build 225: past 2 million (LIFE_OT) each gap's growth grows by 8% a life (LIFE_OT_K); whole 50s so the score shown is the score it takes.
+- Build 228 (Chris's pick): **extra lives are delivered.** A full life bar makes the crane lower a crate somewhere on open catwalk, well
+  away from Buck (the far half of the walkable spots, never on a container, a ladder end or a catwalk's end); it bursts into a little Buck
+  with 1UP; grab it within 8 s (7 in overtime) or the crane takes it back and the life is gone. One at a time; others wait in G.lifeOwed and
+  come down 75 frames into play; one still out when the ship is loaded comes back next stage. 06c-lifedrop.js. Lives also scarcer from the
+  start: LIFE_FIRST 50,000 (was 30,000), LIFE_GROW 25,000 (was 20,000). The main game a bit harder, no speed changes: respawnDelay starts
+  at 185 frames (was 220), Pratt's chase 0.86 (was 0.8).
+- Build 229 (Chris: way clearer): bells when the bar fills (not the 1UP sound: it isn't yours yet) and "1UP ON ITS WAY"; when it comes down
+  a falling whistle and a big ribbon across the top, EXTRA LIFE! GO GET IT, and a pink ping ring every second round it; grabbed: a fanfare,
+  EXTRA LIFE! ribbon and pop, a burst of rings and stars; missed: a sigh and EXTRA LIFE MISSED.
+- Open (offered, not done): only points earned in play fill the life bar, so the stage-clear card's bonuses (time, horns, no misses, ship
+  loaded, times the shift) stop handing out lives between stages. Chris noticed many lives arrive from the card.
+
+## Charges longer again (2026-11-25, build 229)
+- Chris: the Captain's and the Forklift's sprints were too short. CRAB.reach 160 px (two and a half containers, was 96), FORK.reach 256
+  (four containers, was 160); the Captain still stops once he's well past Buck, and after 140 px (was 90) if Buck has left his catwalk.
+
+## Play data to the studio site (2026-11-23, build 226)
+- Like Lexicon Signal: a one-time "Help tune the dock" card on the title (SURE, SEND IT / NO THANKS); Pause > OPTIONS > SEND PLAY DATA
+  switches it. With yes, every play log event goes to https://idlelooping.com/api/stacker/ (api/stacker.js in the idleloopingwebsite repo),
+  one row per event in the table stacker_events of the Neon project lexicon-plays (Lexicon's plays table is beside it). Anonymous: a
+  random player id; owner = this device has the dev code. Events wait on the device until sent. Game side: 12b-share.js. On the claude.ai
+  link the events still go to the artifact's database (and a no stops that too). Copies opened from a file never ask or send.
+- Read it with the Neon connector (run_sql). Columns: pid, eid, owner, at, kind, sid, build, device, place (web, webapp, app, link), label,
+  score, dev, data (the whole event).
+- The pause menu was reorganized at the same time: RESUME, INFO, OPTIONS (sound, music, print look, play data), the update lines,
+  RESTART GAME, QUIT TO TITLE.
+- Ribbons always leave at least their own height of room either side of the words (Chris: words right against the ends looked terrible).
+
+## The phone link's notch padding (2026-11-23, build 227)
+- claude.ai started padding the page's :root by the phone's safe areas; our layout already pads by them, so the game sat far down the
+  screen in the Claude app. The shell sets :root{padding:0!important}, like Lexicon Signal.
